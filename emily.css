@@ -1,0 +1,111 @@
+/* =============================================================
+   1. PHẦN DÙNG CHUNG (Hiệu ứng transition mượt mà cho mọi thành phần)
+   ============================================================= */
+.red-btn-hov,
+.normal-btn-hov {
+    transition: box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+        border-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.red-btn-hov>.container-style,
+.normal-btn-hov>.container-style {
+    transition: background 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+        opacity 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Áp dụng transition cho chữ và icon để thay đổi màu mượt mà, không bị giật màu */
+.red-btn-hov .x-text,
+.normal-btn-hov .x-text,
+.red-btn-hov container>.container-style,
+.normal-btn-hov container>.container-style,
+.red-btn-hov [class*="grid"]>.container-style,
+.normal-btn-hov [class*="grid"]>.container-style,
+.red-btn-hov .x-rect,
+.normal-btn-hov .x-rect,
+.red-btn-hov .x-rect::before,
+.normal-btn-hov .x-rect::before {
+    transition: color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+        background-color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+        background 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+
+/* =============================================================
+   2. CUSTOM HOVER CHO: .red-btn-hov (Nút nền đỏ -> trắng)
+   ============================================================= */
+
+/* Hover: nền button chính → trắng */
+.red-btn-hov:hover>.container-style {
+    background: #FFFFFF !important;
+    --bg: #FFFFFF !important;
+}
+
+/* Hover: viền đỏ mờ */
+.red-btn-hov:hover {
+    box-shadow: 0 0 0 1px #f5313133 !important;
+    border-color: #f5313133 !important;
+}
+
+/* Hover: hình tròn chứa mũi tên → đỏ */
+.red-btn-hov:hover>container>.container-style,
+.red-btn-hov:hover>[class*="grid"]>.container-style {
+    background: #f53131 !important;
+    --bg: #f53131 !important;
+}
+
+/* Hover: mũi tên SVG → trắng */
+.red-btn-hov:hover .x-rect {
+    --active-color: #FFFFFF !important;
+}
+
+.red-btn-hov:hover .x-rect::before {
+    background: #FFFFFF !important;
+}
+
+/* Hover: màu chữ → dark */
+.red-btn-hov:hover .x-text {
+    color: #29303b !important;
+}
+
+
+/* =============================================================
+   3. CUSTOM HOVER CHO: .normal-btn-hov (Nút nền trắng -> đỏ gradient)
+   ============================================================= */
+
+/* Hover: nền button chính → đỏ gradient trái sang phải */
+.normal-btn-hov:hover>.container-style {
+    background: linear-gradient(to right, #FF7E67, #F53131) !important;
+    --bg: linear-gradient(to right, #FF7E67, #F53131) !important;
+}
+
+/* Hover: Bỏ viền hoàn toàn */
+.normal-btn-hov:hover {
+    box-shadow: none !important;
+    border-color: transparent !important;
+}
+
+/* Hover: hình tròn chứa mũi tên → trắng */
+.normal-btn-hov:hover>container>.container-style,
+.normal-btn-hov:hover>[class*="grid"]>.container-style {
+    background: #FFFFFF !important;
+    --bg: #FFFFFF !important;
+}
+
+/* Hover: mũi tên SVG → màu đỏ #F53131 */
+.normal-btn-hov:hover .x-rect {
+    --active-color: #F53131 !important;
+}
+
+.normal-btn-hov:hover .x-rect::before {
+    background: #F53131 !important;
+}
+
+/* Hover: màu chữ → trắng #FFFFFF */
+.normal-btn-hov:hover .x-text {
+    color: #FFFFFF !important;
+}
+
+.x-submenu {
+    box-shadow: none !important;
+}
+
