@@ -871,14 +871,3 @@
         transform: translate3d(0, 100%, 0);
     }
 }
-
-/* =============================================================
-   13. SP ĐÃ XEM - Ẩn section khi chưa xem sản phẩm nào
-   ============================================================= */
-.sp-da-xem {
-    display: none !important;
-}
-
-.sp-da-xem.has-viewed {
-    display: block !important;
-}
