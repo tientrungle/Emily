@@ -959,56 +959,116 @@ document.addEventListener('DOMContentLoaded', function () {
 
 /* ==========================================================================
    8. SP ĐÃ XEM - ẨN SECTION KHI CHƯA XEM SẢN PHẨM NÀO
-   Logic:
-   - Mặc định section .sp-da-xem được ẩn bằng CSS.
-   - Chỉ chạy trên trang chi tiết sản phẩm (page_type == 'product').
-   - Webcake render sản phẩm đã xem vào .grid-product--wrapper async.
-   - Dung MutationObserver để đợi, khi có sản phẩm thì thêm class .has-viewed
-     vào section để hiện ra.
-   - Tự ngắt sau 10 giây nếu không có sản phẩm nào (khách chưa xem gì).
+
+   LƯU Ý (lỗi Antigravity trước đây):
+   - KHÔNG dùng CSS: .sp-da-xem { display:none } + .has-viewed { display:block !important }
+     Vì display:block phá layout flex/grid gốc của Webcake (vỡ lưới SP khi đã có item).
+   - KHÔNG querySelector('.sp-da-xem') mù quáng: class có thể gắn nhầm cả similar_product.
+     Phải nhắm đúng data-type="products_viewed".
+
+   Cách làm đúng:
+   - Chỉ ẩn/hiện bằng inline style: display:none khi rỗng; removeProperty('display')
+     khi có SP → trả về display gốc của theme (flex/grid), không ép block.
+   - Empty state Webcake dùng .empty-layout-product; khi có SP mới có .slider-product--item.
    ========================================================================== */
 (function () {
-    const initRecentlyViewed = () => {
-        const section = document.querySelector('.sp-da-xem');
-        if (!section) return;
+    const PRODUCT_SEL =
+        '.slider-product--item, .grid-product--wrapper [prod-id], .grid-product--wrapper a[href*="/products/"]';
 
-        const gridWrapper = section.querySelector('.grid-product--wrapper');
-        if (!gridWrapper) return;
+    const hasProducts = (grid) => !!grid.querySelector(PRODUCT_SEL);
 
-        // Kiểm tra có sản phẩm trong wrapper không
-        const hasProducts = () => !!gridWrapper.querySelector('.slider-product--item, a[href*="/products/"]');
-
-        const reveal = () => section.classList.add('has-viewed');
-
-        // Nếu đã có sản phẩm (render đồng bộ) → hiện ngay
-        if (hasProducts()) {
-            reveal();
-            return;
-        }
-
-        // Sản phẩm chưa được render → dùng MutationObserver để chờ
-        const observer = new MutationObserver(() => {
-            if (hasProducts()) {
-                reveal();
-                observer.disconnect();
-            }
-        });
-
-        observer.observe(gridWrapper, { childList: true, subtree: true });
-
-        // Tự ngắt sau 10 giây → khách chưa xem sản phẩm nào, giữ section ẩn
-        setTimeout(() => observer.disconnect(), 10000);
+    const reveal = (section) => {
+        section.style.removeProperty('display');
     };
 
-    // Chỉ chạy trên trang sản phẩm
-    const pageType = (typeof PAGE_INFO !== 'undefined' && PAGE_INFO.type) ? PAGE_INFO.type : '';
-    if (pageType !== 'product' && pageType !== '') return;
+    const hide = (section) => {
+        section.style.setProperty('display', 'none', 'important');
+    };
+
+    const collectTargets = () => {
+        const targets = [];
+        const seen = new Set();
+
+        const push = (grid) => {
+            if (!grid || seen.has(grid)) return;
+            seen.add(grid);
+            const section =
+                grid.closest('section.x-section') ||
+                grid.closest('.sp-da-xem') ||
+                grid;
+            targets.push({ section, grid });
+        };
+
+        // Ưu tiên đúng block products_viewed
+        document
+            .querySelectorAll('grid-product[data-type="products_viewed"]')
+            .forEach(push);
+
+        // Fallback: .sp-da-xem không phải similar_product (khi thiếu data-type)
+        if (!targets.length) {
+            document.querySelectorAll('.sp-da-xem').forEach((el) => {
+                if (el.querySelector('grid-product[data-type="similar_product"]')) return;
+                const grid = el.matches('grid-product')
+                    ? el
+                    : el.querySelector('grid-product');
+                push(grid);
+            });
+        }
+
+        return targets;
+    };
+
+    const initRecentlyViewed = () => {
+        const targets = collectTargets();
+        if (!targets.length) return;
+
+        targets.forEach(({ section, grid }) => {
+            // Re-run: chỉ sync ẩn/hiện, không gắn observer trùng
+            if (section.dataset.emilyRvReady === 'true') {
+                if (hasProducts(grid)) reveal(section);
+                else hide(section);
+                return;
+            }
+            section.dataset.emilyRvReady = 'true';
+
+            // Ẩn trước để không nháy empty layout
+            hide(section);
+
+            if (hasProducts(grid)) {
+                reveal(section);
+                return;
+            }
+
+            const observer = new MutationObserver(() => {
+                if (hasProducts(grid)) {
+                    reveal(section);
+                    observer.disconnect();
+                }
+            });
+            observer.observe(grid, { childList: true, subtree: true });
+
+            // 10s vẫn rỗng → giữ ẩn
+            setTimeout(() => {
+                observer.disconnect();
+                if (hasProducts(grid)) reveal(section);
+                else hide(section);
+            }, 10000);
+        });
+    };
+
+    // Chỉ chạy trên trang product (nếu PAGE_INFO có sẵn)
+    const pageType =
+        typeof PAGE_INFO !== 'undefined' && PAGE_INFO && PAGE_INFO.type
+            ? PAGE_INFO.type
+            : '';
+    if (pageType && pageType !== 'product') return;
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initRecentlyViewed, { once: true });
     } else {
         initRecentlyViewed();
     }
-    // Chạy thêm sau tít để bắt trường hợp Webcake init chậm
     window.addEventListener('load', initRecentlyViewed, { once: true });
+    setTimeout(initRecentlyViewed, 500);
+    setTimeout(initRecentlyViewed, 1500);
 })();
