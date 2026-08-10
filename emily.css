@@ -1,4 +1,21 @@
 /* =============================================================
+   MỤC LỤC (TABLE OF CONTENTS)
+   1.  PHẦN DÙNG CHUNG - Transition chung cho button
+   2.  CUSTOM HOVER CHO: .red-btn-hov (Nút nền đỏ -> trắng)
+   3.  CUSTOM HOVER CHO: .normal-btn-hov (Nút nền trắng -> đỏ gradient)
+   4.  RUN NUMBER - Hiệu ứng đếm số khi vào màn hình
+   5.  THE GIAM GIA - Khoảng cách responsive
+   6.  PRODUCT CARD - Hover Tooltip Quick Button
+   7.  SLIDER PRODUCT - Button điều hướng (slider-product--control)
+   8.  SWIPER NAV - Button điều hướng Swiper-First & Swiper-Second
+   9.  THUNDER - Icon sét nhấp nháy (Giờ vàng deal sốc)
+   10. COUNTDOWN - UI đếm ngược gọn gàng liền mạch
+   11. CATEGORY - Hover effect (Zoom ảnh + tên hiện đè lên)
+   12. FAQS - Tiêu đề đỏ khi mở + Arrow style
+   ============================================================= */
+
+
+/* =============================================================
    1. PHẦN DÙNG CHUNG (Hiệu ứng transition mượt mà cho mọi thành phần)
    ============================================================= */
 .red-btn-hov,
@@ -109,3 +126,759 @@
     box-shadow: none !important;
 }
 
+
+/* =============================================================
+   4. RUN NUMBER - HIEU UNG DEM SO KHI VAO MAN HINH
+   ============================================================= */
+.run-number .x-text {
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =============================================================
+   5. THE GIAM GIA - KHOANG CACH RESPONSIVE
+   ============================================================= */
+.the-giam-gia {
+    gap: 32px !important;
+}
+
+@media (min-width: 993px) {
+    .the-giam-gia {
+        gap: 32px !important;
+    }
+}
+
+@media (max-width: 992px) {
+    .the-giam-gia {
+        gap: 16px !important;
+    }
+}
+
+
+/* =============================================================
+   6. PRODUCT CARD - HOVER TOOLTIP QUICK BUTTON
+   Áp dụng cho Màn 4 (≥1320px) và Màn 5 (≥1512px)
+   Cấu trúc: product-overlay[quick-view] > container > [btn1, btn2, tooltip1, tooltip2]
+   Logic: btn hover → tooltip tương ứng hiện ra (mapping đảo theo yêu cầu)
+   ============================================================= */
+@media (min-width: 1320px) {
+
+    /* --- Ẩn toàn bộ tooltip mặc định --- */
+    .product_card .product-overlay[data-type="quick-view"]>container>div[id^="BUTTON-"] {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transform: translateX(8px) !important;
+        transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.22s ease !important;
+    }
+
+    /* --- Transition mượt cho button icon khi hover --- */
+    .product_card .product-overlay[data-type="quick-view"]>container>container.cursor-pointer>.container-style {
+        transition: background 0.22s ease, box-shadow 0.22s ease !important;
+    }
+
+    /* --- Khi hover vào button icon: nền trắng 100% --- */
+    .product_card .product-overlay[data-type="quick-view"]>container>container.cursor-pointer:hover>.container-style {
+        background: #FFFFFF !important;
+        --bg: #FFFFFF !important;
+    }
+
+    /* --- Tooltip hiện khi button có class --tooltip-active (gắn bởi JS) --- */
+    .product_card .product-overlay[data-type="quick-view"]>container>div[id^="BUTTON-"].--tooltip-active {
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: none !important;
+        transform: translateX(0) !important;
+    }
+}
+
+/* --- Custom Thẻ ruy băng trong sản phẩm --- */
+.product_card .product--ribbon,
+.product-card .product--ribbon {
+    background: #FD563F !important;
+    color: #FFFFFF !important;
+    font-size: 13px !important;
+    font-family: 'Quicksand', sans-serif !important;
+    font-weight: 500 !important;
+    padding: 8px 16px 8px 12px !important;
+    border-radius: 20px 20px 20px 0 !important;
+}
+
+@media (max-width: 640px) {
+
+    .product_card .product--ribbon,
+    .product-card .product--ribbon {
+        font-size: 12px !important;
+        padding: 4px 12px 4px 8px !important;
+    }
+}
+
+
+
+/* =============================================================
+   7. SLIDER PRODUCT - BUTTON ĐIỀU HƯỚNG
+   Class thực: .slider-product--next / .slider-product--prev
+   ============================================================= */
+
+/* 1. Triệt tiêu các lớp giả mặc định của Webcake (đã sửa ở bước trước) */
+.product_card .slider-product--control::before,
+.product_card .slider-product--control::after {
+    display: none !important;
+    content: none !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* 2. Định dạng chung cho cả 2 nút bấm điều hướng (Ban đầu & Hover) */
+.product_card .slider-product--control {
+    position: absolute !important;
+    top: 40% !important;
+    /* Căn giữa khối ảnh */
+    z-index: 20 !important;
+
+    /* Kích thước chuẩn 32px */
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+
+    /* Giao diện: Nền trắng 70%, viền #F9AAAA 70%, bo tròn 100% */
+    background: rgba(255, 255, 255, 0.7) !important;
+    border: 1px solid rgba(249, 170, 170, 0.7) !important;
+    border-radius: 50% !important;
+
+    /* Hiệu ứng: Blur & Đổ bóng nhẹ */
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+
+    color: #121212 !important;
+    opacity: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    overflow: hidden !important;
+    /* Cắt các góc vuông thừa */
+    transition: all 0.25s ease !important;
+}
+
+/* 3. ĐỊNH VỊ NÚT (dùng icon mặc định của Webcake) */
+
+/* Nút Next (Phải) */
+.product_card .slider-product--next {
+    right: 10px !important;
+    left: auto !important;
+    transform: translateY(-50%) !important;
+}
+
+/* Nút Prev (Trái) */
+.product_card .slider-product--prev {
+    left: 10px !important;
+    right: auto !important;
+    transform: translateY(-50%) !important;
+}
+
+/* 5. TRẠNG THÁI HOVER: Nền trắng đặc 100%, Opacity 1 */
+.product_card .slider-product--control:hover {
+    background: #FFFFFF !important;
+    /* Trắng đặc 100% */
+    opacity: 1 !important;
+    /* Giữ nguyên opacity 100% */
+    border-color: rgba(249, 170, 170, 0.9) !important;
+    /* Viền nổi bật hơn */
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12) !important;
+    color: #121212 !important;
+}
+
+/* =============================================================
+   8. SWIPER NAV - Button điều hướng Swiper-First & Swiper-Second
+   Đồng bộ với mục 7: màu đen, blur, viền hồng nhạt
+   (Không áp dụng cho .home-banner để tránh hiện nút bị ẩn)
+   ============================================================= */
+.swiper-first .x-swiper-nav-btn,
+.swiper-second .x-swiper-nav-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    border: 1px solid rgba(249, 170, 170, 0.7) !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    color: #121212 !important;
+    /* Màu đen */
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+.swiper-first .x-swiper-nav-btn svg,
+.swiper-second .x-swiper-nav-btn svg {
+    width: 20px !important;
+    height: 20px !important;
+    flex-shrink: 0 !important;
+    color: inherit !important;
+}
+
+/* Prev button: flip icon 180° */
+.swiper-first .x-swiper-nav-btn.prev svg,
+.swiper-second .x-swiper-nav-btn.prev svg {
+    transform: rotate(180deg) !important;
+}
+
+/* Hover state */
+.swiper-first .x-swiper-nav-btn:hover,
+.swiper-second .x-swiper-nav-btn:hover {
+    background: #FFFFFF !important;
+    border-color: rgba(249, 170, 170, 0.9) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* Vị trí Next/Prev: dịch ra ngoài cạnh swiper một chút */
+.swiper-first .x-swiper-nav-btn.next,
+.swiper-second .x-swiper-nav-btn.next {
+    transform: translateX(14px) !important;
+}
+
+.swiper-first .x-swiper-nav-btn.prev,
+.swiper-second .x-swiper-nav-btn.prev {
+    transform: translateX(-14px) !important;
+}
+
+/* Giữ transform khi hover (không bị override) */
+.swiper-first .x-swiper-nav-btn.next:hover,
+.swiper-second .x-swiper-nav-btn.next:hover {
+    transform: translateX(14px) !important;
+}
+
+.swiper-first .x-swiper-nav-btn.prev:hover,
+.swiper-second .x-swiper-nav-btn.prev:hover {
+    transform: translateX(-14px) !important;
+}
+
+
+/* =============================================================
+   9. THUNDER - ICON SÉT NHẤP NHÁY (Giờ vàng deal sốc)
+   Chỉ 2 trạng thái: màu gốc ↔ trắng, nháy đều liên tục
+   ============================================================= */
+@keyframes thunder-blink {
+
+    0%,
+    49% {
+        filter: brightness(1);
+        opacity: 1;
+    }
+
+    50%,
+    100% {
+        filter: brightness(0) invert(1);
+        opacity: 1;
+    }
+}
+
+.thunder {
+    animation: thunder-blink 0.6s step-end infinite !important;
+}
+
+/* =============================================================
+   10. SECTION FAQs - TÙY CHỈNH UI MENU SỔ XUỐNG (BẢN CHUẨN HTML WEBCAKE)
+   ============================================================= */
+
+/* ======    ĐỔI MÀU TIÊU ĐỀ KHI MỞ CÂU HỎI    ====== */
+.faqs .menu-item:has(.x-submenu.open)>.tag-link {
+    color: #F53131 !important;
+    transition: color 0.3s ease !important;
+}
+
+.faqs .menu-item:has(.x-submenu.open)>.tag-link svg {
+    color: #F53131 !important;
+}
+
+/* =============================================================
+   11. CATEGORY - HOVER EFFECT (BẢN FINAL - CHUẨN CẤU TRÚC GỐC)
+   ============================================================= */
+
+/* 1. NỀN TRẮNG LỚN BAO BỌC (Default) */
+.category .x-gc-item {
+    position: relative !important;
+    background: #ffffff !important;
+    border-radius: 24px !important;
+    overflow: hidden !important;
+    cursor: pointer !important;
+}
+
+/* 2. TEXT - Y NGUYÊN THIẾT KẾ GỐC
+   - Layer nằm trên nền trắng lớn, chỉ lơ lửng ở đáy để nhường chỗ cho ảnh giãn xuống */
+.category .x-gc-name {
+    position: absolute !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 54px !important;
+    /* Bạn có thể tăng/giảm số này nếu muốn vùng chữ cao/thấp hơn */
+    z-index: 10 !important;
+    /* Đảm bảo Text LUÔN nằm trên layer Ảnh */
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    /* Không có nền riêng */
+    color: #121212 !important;
+    /* Chữ màu đen gốc */
+    pointer-events: none !important;
+    transition: color 0.4s ease !important;
+}
+
+/* 3. ẢNH 
+   - Giữ dòng chảy tự nhiên, cắt lùi lên trên 54px để nhường chỗ cho chữ.
+   - SỬA LỖI GÓC VUÔNG: Thêm "round 24px" để mép dưới ảnh luôn cong mượt */
+.category .x-gc-thumbnail {
+    position: relative !important;
+    width: 100% !important;
+    display: block !important;
+    z-index: 1 !important;
+
+    clip-path: inset(0 0 54px 0 round 24px) !important;
+    -webkit-clip-path: inset(0 0 54px 0 round 24px) !important;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.category .x-gc-thumbnail img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+    transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+/* Hiệu ứng mờ phụ trợ làm nổi bật text (Ẩn lúc đầu) */
+.category .x-gc-thumbnail::after {
+    content: '' !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: rgba(0, 0, 0, 0) !important;
+    transition: background 0.4s ease !important;
+    pointer-events: none !important;
+    z-index: 2 !important;
+}
+
+/* ================= TRẠNG THÁI HOVER ================= */
+
+/* Ảnh: Kéo dài xuống full 100% (Xóa bỏ viền cắt) */
+.category .x-gc-item:hover .x-gc-thumbnail {
+    clip-path: inset(0 0 0 0 round 24px) !important;
+    -webkit-clip-path: inset(0 0 0 0 round 24px) !important;
+}
+
+/* Text: Đổi sang màu trắng */
+.category .x-gc-item:hover .x-gc-name,
+.category .x-gc-item:hover .x-gc-name * {
+    color: #ffffff !important;
+}
+
+/* Bổ sung thêm hiệu ứng (Giữ lại theo ý bạn) */
+.category .x-gc-item:hover .x-gc-thumbnail img {
+    transform: scale(1.08) !important;
+}
+
+.category .x-gc-item:hover .x-gc-thumbnail::after {
+    background: rgba(0, 0, 0, 0.3) !important;
+}
+
+
+/* =============================================================
+   13. BLOG CARDS - TÙY CHỈNH DANH SÁCH TIN TỨC (FIGMA DEMO)
+   ============================================================= */
+
+/* 1. KHUNG CHỨA THẺ TIN TỨC (CARD WRAPPER)
+   Giữ nguyên background, padding (4px), border, border-radius mặc định của Webcake.
+   Không dùng overflow: hidden để tránh mất viền trắng 4px và không bị cắt bóng đổ box-shadow. */
+.blog-cards post-list-item {
+    display: flex !important;
+    background: #ffffff !important;
+    flex-direction: column !important;
+    transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.35s ease !important;
+}
+
+.blog-cards post-list-item:hover {
+    transform: translateY(-4px) !important;
+}
+
+/* 2. HÌNH ẢNH TIN TỨC - HOVER ZOOM
+   Giữ góc bo 20px mặc định đã cấu hình trong Webcake để không bị tràn khi ảnh zoom. */
+.blog-cards .post-list__thumbnail {
+    overflow: hidden !important;
+    border-radius: 20px !important;
+    position: relative !important;
+    width: 100% !important;
+}
+
+.blog-cards .post-list__image {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+.blog-cards post-list-item:hover .post-list__image {
+    transform: scale(1.06) !important;
+}
+
+/* 3. BỐ CỤC NỘI DUNG */
+.blog-cards .post-list__content {
+    display: grid !important;
+    padding-top: 12px !important;
+    grid-template-columns: 1fr auto !important;
+    row-gap: 8px !important;
+}
+
+/* Ẩn các thành phần không cần thiết */
+.blog-cards .post-list__category,
+.blog-cards .post-list__category_description,
+.blog-cards .post-list__expiration_time {
+    display: none !important;
+}
+
+/* 4. CHI TIẾT CÁC THÀNH PHẦN */
+
+/* Hàng 1, cột 1: Ngày tạo bài viết (Medium) */
+.blog-cards .post-list__publish_date {
+    grid-row: 1 !important;
+    grid-column: 1 !important;
+    align-self: center !important;
+    font-weight: 500 !important;
+    margin: 0 !important;
+    line-height: 1.2 !important;
+}
+
+/* Hàng 1, cột 2: Nút đỏ có mũi tên trắng (Tùy biến từ nút Đọc)
+   - Mặc định: Dạng capsule 40x28px
+   - Hover thẻ: Co lại thành hình tròn 28x28px (không đổi màu nền, không dịch chuyển icon) */
+.blog-cards .post-list__read-button {
+    grid-row: 1 !important;
+    grid-column: 2 !important;
+    justify-self: end !important;
+    align-self: center !important;
+
+    /* Thiết kế capsule mặc định */
+    width: 40px !important;
+    height: 28px !important;
+    background: #F53131 !important;
+    /* Đỏ cam cố định */
+    border-radius: 14px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    /* Ẩn chữ "Đọc" */
+    color: transparent !important;
+    font-size: 0 !important;
+
+    position: relative !important;
+    cursor: pointer !important;
+
+    /* Transition mượt mà khi co dãn thành hình tròn */
+    transition: width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), border-radius 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+}
+
+/* Tạo icon mũi tên Lucide trắng */
+.blog-cards .post-list__read-button::after {
+    content: "" !important;
+    width: 14px !important;
+    height: 14px !important;
+    background-color: #ffffff !important;
+    display: block !important;
+    -webkit-mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right"%3E%3Cpath d="M5 12h14"/%3E%3Cpath d="m12 5 7 7-7 7"/%3E%3C/svg%3E') !important;
+    mask-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right"%3E%3Cpath d="M5 12h14"/%3E%3Cpath d="m12 5 7 7-7 7"/%3E%3C/svg%3E') !important;
+    -webkit-mask-size: contain !important;
+    mask-size: contain !important;
+    -webkit-mask-repeat: no-repeat !important;
+    mask-repeat: no-repeat !important;
+    -webkit-mask-position: center !important;
+    mask-position: center !important;
+}
+
+/* HIỆU ỨNG HOVER THẺ: Nút đỏ dẹt co lại thành hình tròn, giữ nguyên màu sắc và icon */
+.blog-cards post-list-item:hover .post-list__read-button {
+    width: 28px !important;
+    border-radius: 50% !important;
+}
+
+/* Hàng 2: Đường kẻ ngang ngăn cách giữa Ngày và Tiêu đề */
+.blog-cards .post-list__content::before {
+    content: "" !important;
+    grid-row: 2 !important;
+    grid-column: 1 / span 2 !important;
+    border-bottom: 1px solid #E8E8E8 !important;
+    height: 0 !important;
+    margin-top: 4px !important;
+    margin-bottom: 6px !important;
+}
+
+/* Hàng 3: Tiêu đề bài viết (Semi bold) */
+.blog-cards .post-list__title-link {
+    grid-row: 3 !important;
+    grid-column: 1 / span 2 !important;
+    text-decoration: none !important;
+}
+
+.blog-cards .post-list__title {
+    font-weight: 600 !important;
+    /* Semi bold */
+    line-height: 1.4 !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    transition: color 0.25s ease !important;
+}
+
+.blog-cards .post-list__title-link:hover .post-list__title {
+    color: #F53131 !important;
+}
+
+/* Hàng 4: Mô tả ngắn bài viết (Regular) */
+.blog-cards .post-list__description {
+    grid-row: 4 !important;
+    grid-column: 1 / span 2 !important;
+    font-weight: 400 !important;
+    /* Regular */
+    line-height: 1.5 !important;
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    margin-top: 6px !important;
+}
+
+/* 5. RESPONSIVE CHO BẢN MOBILE (MÀN 1)
+   Nút đỏ nhỏ lại 22x22px và luôn cố định ở dạng hình tròn */
+@media (max-width: 640px) {
+    .blog-cards .post-list__read-button {
+        width: 22px !important;
+        height: 22px !important;
+        border-radius: 50% !important;
+        /* Luôn là hình tròn */
+    }
+
+    .blog-cards .post-list__read-button::after {
+        width: 12px !important;
+        height: 12px !important;
+    }
+
+    /* Đảm bảo khi tap/hover trên mobile nút vẫn giữ dạng tròn 22x22px */
+    .blog-cards post-list-item:hover .post-list__read-button {
+        width: 22px !important;
+        height: 22px !important;
+        border-radius: 50% !important;
+    }
+}
+
+/* 6. HÀNG SỐ PHÂN TRANG (PAGINATION ROW) */
+.blog-cards post-list__nav {
+    margin-top: 32px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 12px !important;
+}
+
+/* Các nút bấm phân trang (mũi tên + số) */
+.blog-cards .post-list__btn,
+.blog-cards .post-list__num {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #ffffff !important;
+    border: 1px solid #EAEAEA !important;
+    border-radius: 12px !important;
+    color: #121212 !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+    padding: 0 !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02) !important;
+}
+
+/* Đồng bộ SVG arrow */
+.blog-cards .post-list__btn svg,
+.blog-cards .post-list__btn svg path {
+    fill: currentColor !important;
+    width: 8px !important;
+    height: 12px !important;
+    transition: transform 0.25s ease !important;
+}
+
+/* Nút Active (Trang hiện tại) */
+.blog-cards .post-list__num.active {
+    background: #ffffff !important;
+    border: 1.5px solid #F53131 !important;
+    color: #F53131 !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 10px rgba(245, 49, 49, 0.1) !important;
+}
+
+/* Hiệu ứng Hover cho nút số & nút mũi tên (chỉ khi không bị disable) */
+.blog-cards .post-list__num:not(.active):hover,
+.blog-cards .post-list__btn:not(.disable):hover {
+    background: #F53131 !important;
+    border-color: #F53131 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 14px rgba(245, 49, 49, 0.2) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Trạng thái Disable (Vô hiệu hóa nút prev/next khi ở trang đầu/cuối) */
+.blog-cards .post-list__btn.disable {
+    opacity: 0.4 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    background: #fcfcfc !important;
+    border-color: #ededed !important;
+    color: #999999 !important;
+}
+
+/* ===============================================
+   Nút scroll top
+   =============================================== */
+.scroll-top {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(80px);
+    transition: opacity 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.scroll-top.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+}
+
+.scroll-top.is-visible:hover {
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+/* =============================================================
+   MÃ FIX LỖI KHÔNG HIỆN DẤU ... TRÊN WEBCAKE (.truncate-text)
+============================================================= */
+
+/* 1. Thiết lập cho thẻ bao ngoài của Text */
+.truncate-text {
+    max-width: 100% !important;
+    width: 100% !important;
+    /* Bắt buộc có width để xác định giới hạn */
+    overflow: hidden !important;
+    display: block !important;
+}
+
+/* 2. Ép tất cả các thẻ con bên trong (span, p, strong...) phải xử lý ellipsis */
+.truncate-text,
+.truncate-text * {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+    /* Chuyển span/p thành block để nhận text-overflow */
+}
+
+/* ==================================================
+   POPUP THÔNG BÁO MUA HÀNG
+   Không ghi đè font và màu từ Builder
+================================================== */
+
+/* Ảnh sản phẩm */
+.kaylin-sales-noti .img-noti picture,
+.kaylin-sales-noti .img-noti img {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.kaylin-sales-noti .img-noti img {
+    display: block !important;
+    object-fit: cover !important;
+}
+
+/* Nội dung thông báo */
+.kaylin-sales-noti .txt-noti .x-text {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    white-space: normal !important;
+    overflow: hidden !important;
+    line-height: 1.4 !important;
+}
+
+/* Dòng 1: Tên sản phẩm */
+.kaylin-sales-noti .txt-noti .x-text a.product-name {
+    display: block !important;
+    margin-bottom: 4px !important;
+    color: inherit !important;
+    text-decoration: none !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    transition: color 0.2s ease !important;
+    cursor: pointer !important;
+}
+
+.kaylin-sales-noti .txt-noti .x-text a.product-name:hover {
+    color: #F53131 !important;
+}
+
+/* Dòng 2: Nội dung giả lập + thời gian */
+.kaylin-sales-noti .txt-noti .x-text .noti-meta {
+    display: block !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    line-height: 1.4 !important;
+    opacity: 0.85;
+}
+
+/* Nút đóng */
+.kaylin-sales-noti .close-noti {
+    cursor: pointer !important;
+}
+
+/* Hiệu ứng trượt xuống khi tự đóng */
+.x-popup-droppable.kaylin-noti-closing {
+    animation: kaylinNotiSlideOutDown 1s ease both !important;
+    pointer-events: none !important;
+}
+
+@keyframes kaylinNotiSlideOutDown {
+    from {
+        visibility: visible;
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+
+    to {
+        visibility: hidden;
+        opacity: 0;
+        transform: translate3d(0, 100%, 0);
+    }
+}
+
+/* =============================================================
+   13. SP ĐÃ XEM - Ẩn section khi chưa xem sản phẩm nào
+   ============================================================= */
+.sp-da-xem {
+    display: none !important;
+}
+
+.sp-da-xem.has-viewed {
+    display: block !important;
+}
